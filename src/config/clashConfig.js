@@ -3,6 +3,22 @@
  * Base configuration template for Clash client
  */
 
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from './rules.js';
+
+const DIRECT_DOH_SERVERS = [
+	'https://120.53.53.53/dns-query',
+	'https://223.5.5.5/dns-query'
+];
+const REMOTE_DOH_SERVERS = [
+	'https://1.1.1.1/dns-query',
+	'https://8.8.8.8/dns-query'
+];
+
+// 拆分为逐域名独立键，便于 BaseConfigBuilder.mergeDnsConfig 在用户覆写单个域名时精确替换
+const GOOGLE_PLAY_NAMESERVER_POLICY = Object.fromEntries(
+	GOOGLE_PLAY_DOMAIN_SUFFIXES.map(domain => [`+.${domain}`, [...REMOTE_DOH_SERVERS]])
+);
+
 export const CLASH_CONFIG = {
 	'port': 7890,
 	'socks-port': 7891,
@@ -24,26 +40,18 @@ export const CLASH_CONFIG = {
 	},
 	'dns': {
 		'enable': true,
-		'ipv6': true,
+		// 默认关闭 IPv6 DNS 解析，防止纯 IPv4 节点或移动网络 IPv6 异常触发超时卡顿
+		'ipv6': false,
 		'respect-rules': true,
 		'enhanced-mode': 'fake-ip',
-		'nameserver': [
-			'https://120.53.53.53/dns-query',
-			'https://223.5.5.5/dns-query'
-		],
-		'proxy-server-nameserver': [
-			'https://120.53.53.53/dns-query',
-			'https://223.5.5.5/dns-query'
-		],
+		'nameserver': [...DIRECT_DOH_SERVERS],
+		'proxy-server-nameserver': [...DIRECT_DOH_SERVERS],
 		'nameserver-policy': {
-			'geosite:cn,private': [
-				'https://120.53.53.53/dns-query',
-				'https://223.5.5.5/dns-query'
-			],
-			'geosite:geolocation-!cn': [
-				'https://dns.cloudflare.com/dns-query',
-				'https://dns.google/dns-query'
-			]
+			// 先于 geosite:cn,private 匹配，避免 Google CN / Play 域名走国内 DNS 拿到国内 CDN IP
+			...GOOGLE_PLAY_NAMESERVER_POLICY,
+			'geosite:google': [...REMOTE_DOH_SERVERS],
+			'geosite:cn,private': [...DIRECT_DOH_SERVERS],
+			'geosite:geolocation-!cn': [...REMOTE_DOH_SERVERS]
 		}
 	},
 	'proxies': [],

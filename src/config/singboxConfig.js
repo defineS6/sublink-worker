@@ -3,6 +3,32 @@
  * Base configuration template for Sing-box client
  */
 
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from './rules.js';
+
+/**
+ * 生成 Sing-Box DNS 规则片段，确保 Google CN / Play 域名优先于 geolocation-cn 使用 FakeIP 与代理 DNS。
+ * 在构建 1.11 与 1.12+ 默认 DNS 模板时调用，避免国内 DNS 返回国内谷歌 CDN IP。
+ */
+function createGooglePlayDnsRules() {
+	return [
+		{
+			domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES],
+			query_type: [
+				"A",
+				"AAAA"
+			],
+			server: "dns_fakeip"
+		},
+		{
+			domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES],
+			query_type: [
+				"CNAME"
+			],
+			server: "dns_proxy"
+		}
+	];
+}
+
 export const SING_BOX_CONFIG = {
 	dns: {
 		servers: [
@@ -42,6 +68,7 @@ export const SING_BOX_CONFIG = {
 				],
 				server: "dns_direct"
 			},
+			...createGooglePlayDnsRules(),
 			{
 				rule_set: ["geolocation-cn", "cn"],
 				query_type: [
@@ -150,6 +177,7 @@ export const SING_BOX_CONFIG_V1_11 = {
 				],
 				server: "dns_direct"
 			},
+			...createGooglePlayDnsRules(),
 			{
 				rule_set: ["geolocation-cn", "cn"],
 				query_type: [

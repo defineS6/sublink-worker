@@ -5,6 +5,22 @@
 
 export const CUSTOM_RULES = [];
 
+// Google Play 与 Google 中国区域名常被 geosite:cn / geolocation-cn 收录；
+// 前置到域名规则和 DNS 策略中，避免国内 DNS 或直连分流导致下载卡在“等待中”。
+export const GOOGLE_PLAY_DOMAIN_SUFFIXES = [
+	'googleapis.cn',
+	'gstatic.cn',
+	'xn--ngstr-lra8j.com',
+	'gvt1.com',
+	'gvt2.com',
+	'gvt3.com',
+	'ggpht.com',
+	'android.clients.google.com',
+	'play.googleapis.com',
+	'play-fe.googleapis.com',
+	'mtalk.google.com'
+];
+
 export const UNIFIED_RULES = [
 	{
 		name: 'Ad Block',
@@ -29,7 +45,8 @@ export const UNIFIED_RULES = [
 	{
 		name: 'Google',
 		site_rules: ['google'],
-		ip_rules: ['google']
+		ip_rules: ['google'],
+		domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES]
 	},
 	{
 		name: 'Private',

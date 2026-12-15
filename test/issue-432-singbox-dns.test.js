@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { SingboxConfigBuilder } from '../src/builders/SingboxConfigBuilder.js';
 import { SING_BOX_CONFIG, SING_BOX_CONFIG_V1_11 } from '../src/config/singboxConfig.js';
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from '../src/config/index.js';
 import { generateRuleSets } from '../src/config/ruleGenerators.js';
 import { SITE_RULE_SET_BASE_URL, IP_RULE_SET_BASE_URL } from '../src/config/ruleUrls.js';
 
@@ -35,11 +36,21 @@ describe.each(versions)('sing-box $version DNS fallback (issue #432)', ({ versio
         const config = await buildConfig(version, baseConfig);
         const policyRules = version === '1.11' ? config.dns.rules.slice(1) : config.dns.rules;
 
-        expect(policyRules.slice(0, 4)).toEqual([
+        expect(policyRules.slice(0, 6)).toEqual([
             {
                 clash_mode: 'direct',
                 query_type: ['A', 'AAAA', 'CNAME'],
                 server: 'dns_direct'
+            },
+            {
+                domain_suffix: GOOGLE_PLAY_DOMAIN_SUFFIXES,
+                query_type: ['A', 'AAAA'],
+                server: 'dns_fakeip'
+            },
+            {
+                domain_suffix: GOOGLE_PLAY_DOMAIN_SUFFIXES,
+                query_type: ['CNAME'],
+                server: 'dns_proxy'
             },
             {
                 rule_set: ['geolocation-cn', 'cn'],
@@ -56,14 +67,46 @@ describe.each(versions)('sing-box $version DNS fallback (issue #432)', ({ versio
                 server: 'dns_proxy'
             }
         ]);
-        expect(policyRules).toHaveLength(5);
+        expect(policyRules).toHaveLength(7);
         expect(config.dns.servers.find(server => server.tag === 'dns_proxy').detour).toBe('🚀 节点选择');
         expect(config.dns.final).toBe('dns_direct');
-        expect(policyRules[4]).toEqual(version === '1.11' ? {
+        expect(policyRules[6]).toEqual(version === '1.11' ? {
             query_type: ['A', 'AAAA', 'CNAME'], invert: true, server: 'dns_direct', disable_cache: true
         } : {
             query_type: ['A', 'AAAA', 'CNAME'], invert: true, action: 'predefined', rcode: 'REFUSED'
         });
+    });
+
+    it('routes Google Play and Google CN domains ahead of geolocation-cn rules across balanced and default minimal modes', async () => {
+        const balancedConfig = await buildConfig(version, baseConfig, 'balanced');
+        const balancedPlayIdx = balancedConfig.route.rules.findIndex(rule =>
+            rule.outbound === '🔍 谷歌服务' &&
+            Array.isArray(rule.domain_suffix) &&
+            rule.domain_suffix.includes('googleapis.cn') &&
+            rule.domain_suffix.includes('xn--ngstr-lra8j.com')
+        );
+        const balancedCnIdx = balancedConfig.route.rules.findIndex(rule =>
+            Array.isArray(rule.rule_set) && rule.rule_set.includes('geolocation-cn')
+        );
+
+        expect(balancedPlayIdx).toBeGreaterThanOrEqual(0);
+        expect(balancedCnIdx).toBeGreaterThanOrEqual(0);
+        expect(balancedPlayIdx).toBeLessThan(balancedCnIdx);
+
+        const minimalConfig = await buildConfig(version, baseConfig, []);
+        const minimalPlayIdx = minimalConfig.route.rules.findIndex(rule =>
+            rule.outbound === '🌐 非中国' &&
+            Array.isArray(rule.domain_suffix) &&
+            rule.domain_suffix.includes('googleapis.cn') &&
+            rule.domain_suffix.includes('xn--ngstr-lra8j.com')
+        );
+        const minimalCnIdx = minimalConfig.route.rules.findIndex(rule =>
+            Array.isArray(rule.rule_set) && rule.rule_set.includes('geolocation-cn')
+        );
+
+        expect(minimalPlayIdx).toBeGreaterThanOrEqual(0);
+        expect(minimalCnIdx).toBeGreaterThanOrEqual(0);
+        expect(minimalPlayIdx).toBeLessThan(minimalCnIdx);
     });
 
     it('resolves outbound server domains independently of proxied DNS queries', async () => {

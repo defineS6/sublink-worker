@@ -3,7 +3,7 @@
  * Functions for generating rules and rule sets
  */
 
-import { UNIFIED_RULES, PREDEFINED_RULE_SETS } from './rules.js';
+import { UNIFIED_RULES, PREDEFINED_RULE_SETS, GOOGLE_PLAY_DOMAIN_SUFFIXES } from './rules.js';
 import { SITE_RULE_SET_BASE_URL, IP_RULE_SET_BASE_URL, CLASH_SITE_RULE_SET_BASE_URL, CLASH_IP_RULE_SET_BASE_URL } from './ruleUrls.js';
 
 function toStringArray(value) {
@@ -50,14 +50,27 @@ export function generateRules(selectedRules = [], customRules = []) {
 	}
 
 	const rules = [];
+	const hasGoogleRule = selectedRules.includes('Google');
+	const fallbackPlayOutbound = selectedRules.includes('Non-China') ? 'Non-China' : 'Node Select';
 
 	UNIFIED_RULES.forEach(rule => {
 		if (selectedRules.includes(rule.name)) {
+			// 未启用 Google 规则但启用了 Location:CN 时，必须在 cn 规则集前兜底分流 Play / Google CN 域名，
+			// 避免 DNS 已切到远程/FakeIP 后路由却落入国内直连。
+			if (rule.name === 'Location:CN' && !hasGoogleRule) {
+				rules.push({
+					site_rules: [],
+					ip_rules: [],
+					domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES],
+					outbound: fallbackPlayOutbound
+				});
+			}
+
 			rules.push({
-				site_rules: rule.site_rules,
-				ip_rules: rule.ip_rules,
-				domain_suffix: rule?.domain_suffix,
-				ip_cidr: rule?.ip_cidr,
+				site_rules: [...rule.site_rules],
+				ip_rules: [...rule.ip_rules],
+				domain_suffix: rule?.domain_suffix ? [...rule.domain_suffix] : undefined,
+				ip_cidr: rule?.ip_cidr ? [...rule.ip_cidr] : undefined,
 				outbound: rule.name
 			});
 		}
