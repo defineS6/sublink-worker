@@ -72,6 +72,7 @@ export const formLogicFn = (t) => {
         return {
             input: '',
             showAdvanced: false,
+            activeTab: 'rules',
             // Accordion states for each section (二级手风琴状态)
             accordionSections: {
                 rules: true,        // 规则选择 - 默认展开
@@ -610,6 +611,7 @@ export const formLogicFn = (t) => {
                             window.dispatchEvent(new CustomEvent('restore-custom-rules', {
                                 detail: { rules: parsed }
                             }));
+                            this.activeTab = 'custom';
                         }
                     } catch (e) {
                         console.warn('Failed to parse customRules:', e);

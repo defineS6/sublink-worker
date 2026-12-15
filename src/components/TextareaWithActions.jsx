@@ -36,8 +36,8 @@ export const TextareaWithActions = (props) => {
   }
 
   const classNames = [
-    'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-y placeholder-gray-400 dark:placeholder-gray-500',
-    variant === 'mono' ? 'font-mono text-sm bg-gray-50 dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-900',
+    'w-full px-3 py-2.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:focus:ring-zinc-200 focus:border-zinc-900 dark:focus:border-zinc-200 transition-colors resize-y placeholder-zinc-400 dark:placeholder-zinc-500',
+    variant === 'mono' ? 'font-mono text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-950/60' : 'bg-zinc-50 dark:bg-zinc-950/60',
     textareaClass
   ]
     .filter(Boolean)
@@ -87,7 +87,7 @@ export const TextareaWithActions = (props) => {
           {hasLabelContent ? (
             <label
               for={id}
-              class="block text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2"
+              class="block text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2"
             >
               {labelPrefix}
               {label}

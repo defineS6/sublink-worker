@@ -21,47 +21,49 @@ export const UpdateChecker = () => {
             x-transition:leave-end="opacity-0 translate-y-2"
             class="fixed bottom-6 right-6 z-50 max-w-sm"
         >
-            <div class="bg-white dark:bg-gray-800/95 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-4 ring-1 ring-black/5">
+            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-sm p-3.5">
                 <div class="flex items-start gap-3">
                     <div class="flex-shrink-0 pt-0.5">
-                        <i class="fas fa-arrow-up text-primary-500"></i>
+                        <i class="fas fa-arrow-up text-primary-600 dark:text-primary-400 text-xs"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                        <h4 class="text-xs font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                             <span x-text="i18n.newVersionAvailable || 'New Version Available'"></span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 border border-primary-100 dark:border-primary-800" x-text="'v' + latestVersion"></span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700" x-text="'v' + latestVersion"></span>
                         </h4>
-                        <div class="mt-3 flex items-center gap-3 flex-wrap">
+                        <div class="mt-2.5 flex items-center gap-3 flex-wrap">
                             <a
                                 href={releaseUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+                                class="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
                             >
                                 <span x-text="i18n.viewRelease || 'View Release'"></span>
                             </a>
-                            <div class="w-px h-3 bg-gray-200 dark:bg-gray-700"></div>
+                            <div class="w-px h-3 bg-zinc-200 dark:bg-zinc-800"></div>
                             <button
+                                type="button"
                                 x-on:click="dismissUpdate()"
-                                class="text-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                                class="text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                             >
                                 <span x-text="i18n.later || 'Later'"></span>
                             </button>
-                            <div class="w-px h-3 bg-gray-200 dark:bg-gray-700"></div>
+                            <div class="w-px h-3 bg-zinc-200 dark:bg-zinc-800"></div>
                             <a
                                 href={updateGuideUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors flex items-center gap-1"
+                                class="text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors flex items-center gap-1"
                             >
-                                <i class="fas fa-book text-xs"></i>
+                                <i class="fas fa-book text-[11px]"></i>
                                 <span x-text="i18n.updateGuide || 'Update Guide'"></span>
                             </a>
                         </div>
                     </div>
                     <button
+                        type="button"
                         x-on:click="dismissUpdate()"
-                        class="flex-shrink-0 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                        class="flex-shrink-0 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                         aria-label="Close"
                     >
                         <i class="fas fa-times text-xs"></i>

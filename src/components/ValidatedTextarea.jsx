@@ -4,9 +4,9 @@
 import { TextareaWithActions } from './TextareaWithActions.jsx';
 
 const DEFAULT_ACTION_CLASS =
-  'px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded transition-colors flex items-center gap-1';
+  'px-2 py-1 text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 rounded transition-colors flex items-center gap-1 cursor-pointer';
 const DEFAULT_VALIDATE_CLASS =
-  'px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors flex items-center gap-1';
+  'px-2.5 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 rounded text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1 cursor-pointer';
 
 const createAction = (action = {}, defaults = {}) => {
   const final = {
@@ -67,7 +67,7 @@ export const ValidatedTextarea = (props) => {
           hideLabelOnMobile: pasteConfig.hideLabelOnMobile !== false,
           className:
             pasteConfig.className ||
-            `${DEFAULT_ACTION_CLASS} hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 dark:hover:text-primary-400`,
+            `${DEFAULT_ACTION_CLASS} hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100`,
           title: pasteConfig.title || pasteTitle,
           attrs:
             pasteConfig.attrs || {
@@ -90,7 +90,7 @@ export const ValidatedTextarea = (props) => {
           hideLabelOnMobile: clearConfig.hideLabelOnMobile !== false,
           className:
             clearConfig.className ||
-            `${DEFAULT_ACTION_CLASS} hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400`,
+            `${DEFAULT_ACTION_CLASS} hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-900/40`,
           title: clearConfig.title || clearTitle,
           attrs:
             clearConfig.attrs || {
@@ -123,12 +123,12 @@ export const ValidatedTextarea = (props) => {
       {children}
       {renderValidationMessage(
         validation?.error,
-        'mt-2 text-red-500 text-sm flex items-center gap-1',
+        'mt-2 text-red-600 dark:text-red-400 text-xs flex items-center gap-1.5',
         'fas fa-exclamation-circle'
       )}
       {renderValidationMessage(
         validation?.success,
-        'mt-2 text-green-500 text-sm flex items-center gap-1',
+        'mt-2 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-1.5',
         'fas fa-check-circle'
       )}
     </TextareaWithActions>

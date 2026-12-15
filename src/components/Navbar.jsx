@@ -1,41 +1,45 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource hono/jsx */
-import { APP_NAME, GITHUB_REPO, DOCS_URL } from '../constants.js';
+import { APP_NAME, APP_VERSION, GITHUB_REPO, DOCS_URL } from '../constants.js';
 
 export const Navbar = () => {
     return (
-        <nav class="fixed top-0 w-full bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-sm border-b border-gray-200 dark:border-gray-800 z-50 transition-all duration-300">
-            <div class="container mx-auto px-4">
-                <div class="flex items-center justify-between h-16">
-                    <a href="#" class="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
-                        <img src="/favicon.ico" alt={`${APP_NAME} logo`} class="w-6 h-6" />
+        <nav class="w-full bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6">
+                <div class="flex items-center justify-between h-14">
+                    <a href="#" class="flex items-center gap-2.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-white transition-colors">
+                        <img src="/favicon.ico" alt={`${APP_NAME} logo`} class="w-5 h-5 rounded" />
                         <span>{APP_NAME}</span>
+                        <span class="font-mono text-[11px] font-normal px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+                            v{APP_VERSION}
+                        </span>
                     </a>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1">
                         <a
                             href={DOCS_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="px-4 py-2 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2"
+                            class="px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 text-xs font-medium rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1.5"
                         >
-                            <i class="fas fa-book"></i>
+                            <i class="fas fa-book text-xs"></i>
                             <span>Docs</span>
                         </a>
                         <a
                             href={GITHUB_REPO}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="px-4 py-2 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2 font-medium"
+                            class="px-2.5 py-1.5 text-zinc-600 dark:text-zinc-400 text-xs font-medium rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1.5"
                         >
-                            <i class="fab fa-github"></i>
+                            <i class="fab fa-github text-xs"></i>
                             <span>GitHub</span>
                         </a>
                         <button
-                            class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                            type="button"
+                            class="w-8 h-8 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                             x-on:click="toggleDarkMode()"
                             aria-label="Toggle dark mode"
                         >
-                            <i class="fas" x-bind:class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+                            <i class="fas text-xs" x-bind:class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
                         </button>
                     </div>
                 </div>
