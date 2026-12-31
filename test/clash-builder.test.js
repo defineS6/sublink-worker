@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import yaml from 'js-yaml';
 import { createTranslator } from '../src/i18n/index.js';
 import { ClashConfigBuilder } from '../src/builders/ClashConfigBuilder.js';
-import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from '../src/config/index.js';
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES, PIKPAK_DOMAIN_SUFFIXES } from '../src/config/index.js';
 import { sanitizeClashProxyGroups } from '../src/builders/helpers/clashConfigUtils.js';
 
 // Create translator for tests
@@ -171,6 +171,21 @@ ss://YWVzLTEyOC1nY206dGVzdA@example.com:443#US-Node-1
     expect(cnRuleSetIdx).toBeGreaterThanOrEqual(0);
     expect(googleSuffixIdx).toBeLessThan(cnRuleSetIdx);
     expect(playCdnSuffixIdx).toBeLessThan(cnRuleSetIdx);
+
+    const nonChinaName = t('outboundNames.Non-China');
+    PIKPAK_DOMAIN_SUFFIXES.forEach(domain => {
+      const key = `+.${domain}`;
+      const idx = policyKeys.indexOf(key);
+      expect(idx).toBeGreaterThanOrEqual(0);
+      expect(idx).toBeLessThan(cnPolicyIdx);
+      expect(built.dns['nameserver-policy'][key]).toEqual([
+        'https://1.1.1.1/dns-query',
+        'https://8.8.8.8/dns-query'
+      ]);
+      const routeIdx = built.rules.indexOf(`DOMAIN-SUFFIX,${domain},${nonChinaName}`);
+      expect(routeIdx).toBeGreaterThanOrEqual(0);
+      expect(routeIdx).toBeLessThan(cnRuleSetIdx);
+    });
   });
 
   it('should route Google Play domains to Non-China or Node Select when Google is unselected in minimal/custom rules', async () => {
@@ -196,6 +211,14 @@ ss://YWVzLTEyOC1nY206dGVzdA@example.com:443#US-Node-1
     expect(cnOnlyPlayIdx).toBeGreaterThanOrEqual(0);
     expect(cnOnlyCnIdx).toBeGreaterThanOrEqual(0);
     expect(cnOnlyPlayIdx).toBeLessThan(cnOnlyCnIdx);
+
+    const minPikpakIdx = minimalBuilt.rules.indexOf(`DOMAIN-SUFFIX,mypikpak.com,${nonChinaName}`);
+    expect(minPikpakIdx).toBeGreaterThanOrEqual(0);
+    expect(minPikpakIdx).toBeLessThan(minCnIdx);
+
+    const cnOnlyPikpakIdx = cnOnlyBuilt.rules.indexOf(`DOMAIN-SUFFIX,mypikpak.com,${nodeSelectName}`);
+    expect(cnOnlyPikpakIdx).toBeGreaterThanOrEqual(0);
+    expect(cnOnlyPikpakIdx).toBeLessThan(cnOnlyCnIdx);
   });
 
   it('should allow user Clash YAML overrides on dns.ipv6 and individual nameserver-policy keys', async () => {
