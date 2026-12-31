@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { SingboxConfigBuilder } from '../src/builders/SingboxConfigBuilder.js';
 import { SING_BOX_CONFIG, SING_BOX_CONFIG_V1_11 } from '../src/config/singboxConfig.js';
-import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from '../src/config/index.js';
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES, PIKPAK_DOMAIN_SUFFIXES } from '../src/config/index.js';
 import { generateRuleSets } from '../src/config/ruleGenerators.js';
 import { SITE_RULE_SET_BASE_URL, IP_RULE_SET_BASE_URL } from '../src/config/ruleUrls.js';
 
@@ -43,12 +43,12 @@ describe.each(versions)('sing-box $version DNS fallback (issue #432)', ({ versio
                 server: 'dns_direct'
             },
             {
-                domain_suffix: GOOGLE_PLAY_DOMAIN_SUFFIXES,
+                domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES, ...PIKPAK_DOMAIN_SUFFIXES],
                 query_type: ['A', 'AAAA'],
                 server: 'dns_fakeip'
             },
             {
-                domain_suffix: GOOGLE_PLAY_DOMAIN_SUFFIXES,
+                domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES, ...PIKPAK_DOMAIN_SUFFIXES],
                 query_type: ['CNAME'],
                 server: 'dns_proxy'
             },
@@ -107,6 +107,22 @@ describe.each(versions)('sing-box $version DNS fallback (issue #432)', ({ versio
         expect(minimalPlayIdx).toBeGreaterThanOrEqual(0);
         expect(minimalCnIdx).toBeGreaterThanOrEqual(0);
         expect(minimalPlayIdx).toBeLessThan(minimalCnIdx);
+
+        const balancedPikpakIdx = balancedConfig.route.rules.findIndex(rule =>
+            rule.outbound === '🌐 非中国' &&
+            Array.isArray(rule.domain_suffix) &&
+            rule.domain_suffix.includes('mypikpak.com')
+        );
+        expect(balancedPikpakIdx).toBeGreaterThanOrEqual(0);
+        expect(balancedPikpakIdx).toBeLessThan(balancedCnIdx);
+
+        const minimalPikpakIdx = minimalConfig.route.rules.findIndex(rule =>
+            rule.outbound === '🌐 非中国' &&
+            Array.isArray(rule.domain_suffix) &&
+            rule.domain_suffix.includes('mypikpak.com')
+        );
+        expect(minimalPikpakIdx).toBeGreaterThanOrEqual(0);
+        expect(minimalPikpakIdx).toBeLessThan(minimalCnIdx);
     });
 
     it('resolves outbound server domains independently of proxied DNS queries', async () => {
