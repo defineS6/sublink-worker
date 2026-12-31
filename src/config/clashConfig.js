@@ -3,7 +3,7 @@
  * Base configuration template for Clash client
  */
 
-import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from './rules.js';
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES, PIKPAK_DOMAIN_SUFFIXES } from './rules.js';
 
 const DIRECT_DOH_SERVERS = [
 	'https://120.53.53.53/dns-query',
@@ -15,8 +15,8 @@ const REMOTE_DOH_SERVERS = [
 ];
 
 // 拆分为逐域名独立键，便于 BaseConfigBuilder.mergeDnsConfig 在用户覆写单个域名时精确替换
-const GOOGLE_PLAY_NAMESERVER_POLICY = Object.fromEntries(
-	GOOGLE_PLAY_DOMAIN_SUFFIXES.map(domain => [`+.${domain}`, [...REMOTE_DOH_SERVERS]])
+const FOREIGN_OVERRIDE_NAMESERVER_POLICY = Object.fromEntries(
+	[...GOOGLE_PLAY_DOMAIN_SUFFIXES, ...PIKPAK_DOMAIN_SUFFIXES].map(domain => [`+.${domain}`, [...REMOTE_DOH_SERVERS]])
 );
 
 export const CLASH_CONFIG = {
@@ -47,8 +47,8 @@ export const CLASH_CONFIG = {
 		'nameserver': [...DIRECT_DOH_SERVERS],
 		'proxy-server-nameserver': [...DIRECT_DOH_SERVERS],
 		'nameserver-policy': {
-			// 先于 geosite:cn,private 匹配，避免 Google CN / Play 域名走国内 DNS 拿到国内 CDN IP
-			...GOOGLE_PLAY_NAMESERVER_POLICY,
+			// 先于 geosite:cn,private 匹配，避免 Google CN / Play 及 PikPak 域名走国内 DNS 拿到国内 CDN 或污染 IP
+			...FOREIGN_OVERRIDE_NAMESERVER_POLICY,
 			'geosite:google': [...REMOTE_DOH_SERVERS],
 			'geosite:cn,private': [...DIRECT_DOH_SERVERS],
 			'geosite:geolocation-!cn': [...REMOTE_DOH_SERVERS]
