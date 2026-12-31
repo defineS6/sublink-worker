@@ -245,10 +245,33 @@ export const CustomRules = (props) => {
             jsonValid: false,
             
             init() {
-              // Watch for changes in rules to update JSON content
+              // 从 localStorage 恢复上次保存的自定义规则，避免刷新页面丢失
+              try {
+                const savedRules = localStorage.getItem('customRules');
+                if (savedRules) {
+                  const parsed = JSON.parse(savedRules);
+                  if (Array.isArray(parsed)) {
+                    this.rules = parsed;
+                    this.jsonContent = JSON.stringify(parsed, null, 2);
+                  }
+                }
+              } catch (e) {
+                // 忽略损坏或不可用的本地存储数据
+              }
+
+              // Watch for changes in rules to update JSON content and persist
               this.$watch('rules', (value) => {
                 if (this.mode === 'form') {
                   this.jsonContent = JSON.stringify(value, null, 2);
+                }
+                try {
+                  if (Array.isArray(value) && value.length > 0) {
+                    localStorage.setItem('customRules', JSON.stringify(value));
+                  } else {
+                    localStorage.removeItem('customRules');
+                  }
+                } catch (e) {
+                  // 忽略存储配额或禁用异常
                 }
               });
 
@@ -309,6 +332,11 @@ export const CustomRules = (props) => {
               setTimeout(() => {
                 this.rules = [];
                 this.jsonContent = '[]';
+                try {
+                  localStorage.removeItem('customRules');
+                } catch (e) {
+                  // 忽略存储禁用异常
+                }
               }, 200);
             },
             

@@ -21,6 +21,16 @@ export const GOOGLE_PLAY_DOMAIN_SUFFIXES = [
 	'mtalk.google.com'
 ];
 
+// PikPak 域名常被上游 geosite:cn 误收录，导致命中国内直连与国内 DNS 暴露本地 IP；
+// 前置到域名规则和 DNS 策略中，确保优先走海外代理与远程 DNS。
+export const PIKPAK_DOMAIN_SUFFIXES = [
+	'mypikpak.com',
+	'mypikpak.net',
+	'pikpakdrive.com',
+	'pikpak.me',
+	'pikpak.io'
+];
+
 export const UNIFIED_RULES = [
 	{
 		name: 'Ad Block',

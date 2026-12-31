@@ -3,16 +3,17 @@
  * Base configuration template for Sing-box client
  */
 
-import { GOOGLE_PLAY_DOMAIN_SUFFIXES } from './rules.js';
+import { GOOGLE_PLAY_DOMAIN_SUFFIXES, PIKPAK_DOMAIN_SUFFIXES } from './rules.js';
 
 /**
- * 生成 Sing-Box DNS 规则片段，确保 Google CN / Play 域名优先于 geolocation-cn 使用 FakeIP 与代理 DNS。
- * 在构建 1.11 与 1.12+ 默认 DNS 模板时调用，避免国内 DNS 返回国内谷歌 CDN IP。
+ * 生成 Sing-Box DNS 规则片段，确保 Google CN / Play 与 PikPak 域名优先于 geolocation-cn / cn 使用 FakeIP 与代理 DNS。
+ * 在构建 1.11 与 1.12+ 默认 DNS 模板时调用，避免国内 DNS 返回国内 CDN 或污染 IP。
  */
-function createGooglePlayDnsRules() {
+function createForeignOverrideDnsRules() {
+	const foreignOverrideSuffixes = [...GOOGLE_PLAY_DOMAIN_SUFFIXES, ...PIKPAK_DOMAIN_SUFFIXES];
 	return [
 		{
-			domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES],
+			domain_suffix: [...foreignOverrideSuffixes],
 			query_type: [
 				"A",
 				"AAAA"
@@ -20,7 +21,7 @@ function createGooglePlayDnsRules() {
 			server: "dns_fakeip"
 		},
 		{
-			domain_suffix: [...GOOGLE_PLAY_DOMAIN_SUFFIXES],
+			domain_suffix: [...foreignOverrideSuffixes],
 			query_type: [
 				"CNAME"
 			],
@@ -68,7 +69,7 @@ export const SING_BOX_CONFIG = {
 				],
 				server: "dns_direct"
 			},
-			...createGooglePlayDnsRules(),
+			...createForeignOverrideDnsRules(),
 			{
 				rule_set: ["geolocation-cn", "cn"],
 				query_type: [
@@ -177,7 +178,7 @@ export const SING_BOX_CONFIG_V1_11 = {
 				],
 				server: "dns_direct"
 			},
-			...createGooglePlayDnsRules(),
+			...createForeignOverrideDnsRules(),
 			{
 				rule_set: ["geolocation-cn", "cn"],
 				query_type: [

@@ -58,6 +58,8 @@ describe('GET /subconverter', () => {
         expect(text).toContain('GEOSITE,geolocation-!cn');
         expect(text).toContain('DOMAIN-SUFFIX,googleapis.cn');
         expect(text.indexOf('DOMAIN-SUFFIX,googleapis.cn')).toBeLessThan(text.indexOf('GEOSITE,geolocation-cn'));
+        expect(text).toContain('DOMAIN-SUFFIX,mypikpak.com');
+        expect(text.indexOf('DOMAIN-SUFFIX,mypikpak.com')).toBeLessThan(text.indexOf('GEOSITE,geolocation-cn'));
 
         // Should NOT contain rules outside minimal
         expect(text).not.toContain('GEOSITE,google');
